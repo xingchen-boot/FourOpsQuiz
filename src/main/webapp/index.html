@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小学四则运算题目生成器</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>小学四则运算题目生成器</h1>
+        
+        <div class="tab-container">
+            <div class="tabs">
+                <button class="tab-btn active" onclick="openTab(event, 'generate')">生成题目</button>
+                <button class="tab-btn" onclick="openTab(event, 'grade')">评分</button>
+            </div>
+            
+            <div id="generate" class="tab-content active">
+                <div class="form-group">
+                    <label for="count">题目数量:</label>
+                    <input type="number" id="count" min="1" max="10000" value="10">
+                </div>
+                
+                <div class="form-group">
+                    <label for="range">数值范围:</label>
+                    <input type="number" id="range" min="1" value="10">
+                </div>
+                
+                <button id="generate-btn" class="btn-primary">生成题目</button>
+                
+                <div id="generate-result" class="result-container">
+                    <h3>生成结果:</h3>
+                    <div id="exercises-list" class="exercises-list"></div>
+                </div>
+            </div>
+            
+            <div id="grade" class="tab-content">
+                <div class="form-group">
+                    <label for="exercise-file">题目文件:</label>
+                    <input type="file" id="exercise-file" accept=".txt">
+                </div>
+                
+                <div class="form-group">
+                    <label for="answer-file">答案文件:</label>
+                    <input type="file" id="answer-file" accept=".txt">
+                </div>
+                
+                <button id="grade-btn" class="btn-primary">开始评分</button>
+                
+                <div id="grade-result" class="result-container">
+                    <h3>评分结果:</h3>
+                    <div id="grade-details" class="grade-details"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="instruction">
+            <h3>使用说明:</h3>
+            <ul>
+                <li>生成题目: 设置题目数量和数值范围，点击生成按钮</li>
+                <li>评分功能: 选择题目文件和答案文件，点击评分按钮</li>
+                <li>生成的题目和答案将保存在Exercises.txt和Answers.txt文件中</li>
+                <li>评分结果将保存在Grade.txt文件中</li>
+            </ul>
+        </div>
+    </div>
+    
+    <script src="js/script.js"></script>
+</body>
+</html>
