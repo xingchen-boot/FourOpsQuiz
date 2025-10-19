@@ -11,37 +11,29 @@ public class CalculatorApp {
 
     public static void main(String[] args) {
         try {
-            parseArguments(args);
+            if (args.length >= 4 && args[0].equals("-e") && args[2].equals("-a")) {
+                // 评分模式
+                String exerciseFile = args[1];
+                String answerFile = args[3];
+                gradeExercises(exerciseFile, answerFile);
+            } else if (args.length >= 2 && args[0].equals("-n")) {
+                // 生成题目模式
+                int count = Integer.parseInt(args[1]);
+                int range = 10; // 默认范围
+                if (args.length >= 4 && args[2].equals("-r")) {
+                    range = Integer.parseInt(args[3]);
+                }
+                generateExercises(count, range);
+            } else {
+                printHelp();
+            }
         } catch (Exception e) {
             System.err.println("错误: " + e.getMessage());
             printHelp();
         }
     }
 
-    /**
-     * 解析命令行参数
-     * @param args 命令行参数
-     * @throws IOException IO异常
-     */
-    private static void parseArguments(String[] args) throws IOException {
-        if (args.length < 2) {
-            throw new IllegalArgumentException("参数不足");
-        }
 
-        if (args[0].equals("-n") && args.length >= 3 && args[2].equals("-r")) {
-            // 生成题目模式
-            int count = Integer.parseInt(args[1]);
-            int range = Integer.parseInt(args[3]);
-            generateExercises(count, range);
-        } else if (args[0].equals("-e") && args.length >= 4 && args[2].equals("-a")) {
-            // 评分模式
-            String exerciseFile = args[1];
-            String answerFile = args[3];
-            gradeExercises(exerciseFile, answerFile);
-        } else {
-            throw new IllegalArgumentException("无效的参数组合");
-        }
-    }
 
     /**
      * 生成练习题
@@ -86,10 +78,10 @@ public class CalculatorApp {
      */
     private static void gradeExercises(String exerciseFile, String answerFile) throws IOException {
         // 读取题目和答案
-        List<String> expressions = FileHandler.readExpressionsFromFile(exerciseFile);
-        List<String> answers = FileHandler.readAnswersFromFile(answerFile);
+        List<String> exerciseLines = FileHandler.readExpressionsFromFile(exerciseFile);
+        List<String> answerLines = FileHandler.readAnswersFromFile(answerFile);
 
-        if (expressions.size() != answers.size()) {
+        if (exerciseLines.size() != answerLines.size()) {
             throw new IllegalArgumentException("题目数量和答案数量不匹配");
         }
 
@@ -97,14 +89,33 @@ public class CalculatorApp {
         List<Integer> correctNumbers = new ArrayList<>();
         List<Integer> wrongNumbers = new ArrayList<>();
 
-        for (int i = 0; i < expressions.size(); i++) {
-            Fraction correctAnswer = ExpressionEvaluator.evaluate(expressions.get(i));
-            Fraction userAnswer = Fraction.parseFraction(answers.get(i));
+        for (int i = 0; i < exerciseLines.size(); i++) {
+            try {
+                // 提取题目内容（去除题号前缀）
+                String exerciseLine = exerciseLines.get(i);
+                String expression = exerciseLine.substring(exerciseLine.indexOf('.') + 1).trim();
+                
+                // 提取答案内容（去除题号前缀）
+                String answerLine = answerLines.get(i);
+                String answerContent = answerLine.substring(answerLine.indexOf('.') + 1).trim();
+                
+                // 计算正确答案
+                Fraction correctAnswer = ExpressionEvaluator.evaluate(expression);
+                Fraction userAnswer = Fraction.parseFraction(answerContent);
 
-            if (correctAnswer.compareTo(userAnswer) == 0) {
-                correctNumbers.add(i + 1); // 题号从1开始
-            } else {
-                wrongNumbers.add(i + 1);
+                if (correctAnswer.compareTo(userAnswer) == 0) {
+                    // 从题目行中提取实际的题号
+                    int actualNumber = Integer.parseInt(exerciseLine.split("\\.")[0].trim());
+                    correctNumbers.add(actualNumber);
+                } else {
+                    int actualNumber = Integer.parseInt(exerciseLine.split("\\.")[0].trim());
+                    wrongNumbers.add(actualNumber);
+                }
+            } catch (Exception e) {
+                System.err.println("处理第" + (i + 1) + "题时出错: " + e.getMessage());
+                // 如果处理出错，认为答案错误
+                int actualNumber = Integer.parseInt(exerciseLines.get(i).split("\\.")[0].trim());
+                wrongNumbers.add(actualNumber);
             }
         }
 
@@ -113,9 +124,23 @@ public class CalculatorApp {
                                    wrongNumbers.size(), wrongNumbers, "Grade.txt");
 
         System.out.println("评分完成");
-        System.out.println("正确题目数量: " + correctNumbers.size());
-        System.out.println("错误题目数量: " + wrongNumbers.size());
+        System.out.println("Correct: " + correctNumbers.size() + " (" + formatNumbers(correctNumbers) + ")");
+        System.out.println("Wrong: " + wrongNumbers.size() + " (" + formatNumbers(wrongNumbers) + ")");
         System.out.println("评分结果已保存到: Grade.txt");
+    }
+    
+    /**
+     * 格式化数字列表为逗号分隔的字符串
+     */
+    private static String formatNumbers(List<Integer> numbers) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < numbers.size(); i++) {
+            sb.append(numbers.get(i));
+            if (i < numbers.size() - 1) {
+                sb.append(", ");
+            }
+        }
+        return sb.toString();
     }
 
     /**

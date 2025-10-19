@@ -57,6 +57,16 @@ public class Fraction {
     }
 
     /**
+     * 计算两个BigInteger的最小公倍数
+     */
+    private BigInteger lcm(BigInteger a, BigInteger b) {
+        if (a.equals(BigInteger.ZERO) || b.equals(BigInteger.ZERO)) {
+            return BigInteger.ZERO;
+        }
+        return a.abs().multiply(b.abs()).divide(a.gcd(b));
+    }
+
+    /**
      * 加法运算
      * @param other 另一个分数
      * @return 运算结果
@@ -66,7 +76,7 @@ public class Fraction {
         BigInteger thisNum = integerPart.multiply(denominator).add(numerator);
         BigInteger otherNum = other.integerPart.multiply(other.denominator).add(other.numerator);
 
-        BigInteger commonDenominator = denominator.lcm(other.denominator);
+        BigInteger commonDenominator = lcm(denominator, other.denominator);
         BigInteger newNumerator = thisNum.multiply(commonDenominator.divide(denominator))
                 .add(otherNum.multiply(commonDenominator.divide(other.denominator)));
 
@@ -83,7 +93,7 @@ public class Fraction {
         BigInteger thisNum = integerPart.multiply(denominator).add(numerator);
         BigInteger otherNum = other.integerPart.multiply(other.denominator).add(other.numerator);
 
-        BigInteger commonDenominator = denominator.lcm(other.denominator);
+        BigInteger commonDenominator = lcm(denominator, other.denominator);
         BigInteger newNumerator = thisNum.multiply(commonDenominator.divide(denominator))
                 .subtract(otherNum.multiply(commonDenominator.divide(other.denominator)));
 

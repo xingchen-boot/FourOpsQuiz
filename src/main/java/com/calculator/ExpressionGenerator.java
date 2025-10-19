@@ -44,7 +44,7 @@ public class ExpressionGenerator {
             String normalizedExpression = normalizeExpression(result.getExpression());
             if (!generatedExpressions.contains(normalizedExpression)) {
                 generatedExpressions.add(normalizedExpression);
-                expressions.add(result.getExpression() + " = ");
+                expressions.add(result.getExpression());
             }
         }
         

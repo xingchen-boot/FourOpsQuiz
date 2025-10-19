@@ -2,9 +2,13 @@ package com.calculator;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -19,9 +23,9 @@ public class FileHandler {
      * @throws IOException IO异常
      */
     public static void writeExpressionsToFile(List<String> expressions, String filename) throws IOException {
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filename))) {
-            for (String expression : expressions) {
-                writer.write(expression);
+        try (BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(filename), "UTF-8"))) {
+            for (int i = 0; i < expressions.size(); i++) {
+                writer.write((i + 1) + ". " + expressions.get(i));
                 writer.newLine();
             }
         }
@@ -34,9 +38,9 @@ public class FileHandler {
      * @throws IOException IO异常
      */
     public static void writeAnswersToFile(List<String> answers, String filename) throws IOException {
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filename))) {
-            for (String answer : answers) {
-                writer.write(answer);
+        try (BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(filename), "UTF-8"))) {
+            for (int i = 0; i < answers.size(); i++) {
+                writer.write((i + 1) + ". " + answers.get(i));
                 writer.newLine();
             }
         }
@@ -50,7 +54,7 @@ public class FileHandler {
      */
     public static List<String> readExpressionsFromFile(String filename) throws IOException {
         List<String> expressions = new ArrayList<>();
-        try (BufferedReader reader = new BufferedReader(new FileReader(filename))) {
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(new FileInputStream(filename), "UTF-8"))) {
             String line;
             while ((line = reader.readLine()) != null) {
                 expressions.add(line.trim());
@@ -67,7 +71,7 @@ public class FileHandler {
      */
     public static List<String> readAnswersFromFile(String filename) throws IOException {
         List<String> answers = new ArrayList<>();
-        try (BufferedReader reader = new BufferedReader(new FileReader(filename))) {
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(new FileInputStream(filename), "UTF-8"))) {
             String line;
             while ((line = reader.readLine()) != null) {
                 answers.add(line.trim());
@@ -87,7 +91,7 @@ public class FileHandler {
      */
     public static void writeGradeToFile(int correctCount, List<Integer> correctNumbers, 
                                        int wrongCount, List<Integer> wrongNumbers, String filename) throws IOException {
-        try (BufferedWriter writer = new BufferedWriter(new FileWriter(filename))) {
+        try (BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(filename), "UTF-8"))) {
             // 写入正确题目信息
             writer.write("Correct: " + correctCount + " (" + formatNumbers(correctNumbers) + ")");
             writer.newLine();
